@@ -1398,7 +1398,7 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
         addTeksti(docBase, getTextString(docBase, tuvaLaajaAlainenOsaaminenDto.getTeksti()), "div");
     }
 
-    private void addKoulutuksenosa(DokumenttiBase docBase, SisaltoViiteExportDto sisaltoViiteExportDto) {
+    private void addKoulutuksenosa(DokumenttiAmosaa docBase, SisaltoViiteExportDto sisaltoViiteExportDto) {
         Optional<PerusteenOsaViiteDto.Laaja> perusteenOsaViite = docBase.getPerusteenOsa(sisaltoViiteExportDto.getPerusteenOsaId());
         fi.vm.sade.eperusteet.pdf.dto.eperusteet.tuva.KoulutuksenOsaDto perusteenOsaDto = null;
         if (perusteenOsaViite.isPresent()) {
@@ -1407,7 +1407,7 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
         KoulutuksenOsaDto koulutuksenOsaDto = sisaltoViiteExportDto.getKoulutuksenosa();
         addTeksti(docBase, getTextString(docBase, perusteenOsaDto != null ? perusteenOsaDto.getKuvaus() : koulutuksenOsaDto.getKuvaus()), "div");
 
-        addTeksti(docBase, messages.translate(docBase.getPeruste() != null && KoulutusTyyppi.TELMA_VALMENTAVA.toString().equals(docBase.getPeruste().getKoulutustyyppi()) ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
+        addTeksti(docBase, messages.translate(KoulutusTyyppi.TELMA_VALMENTAVA.equals(docBase.getOpetussuunnitelma().getKoulutustyyppi()) ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
         Element tavoitteetEl = docBase.getDocument().createElement("ul");
         Stream.concat(
                 Stream.of(perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet()),
