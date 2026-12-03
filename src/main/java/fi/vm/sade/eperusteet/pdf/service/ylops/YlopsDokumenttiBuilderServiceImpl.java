@@ -132,8 +132,7 @@ public class YlopsDokumenttiBuilderServiceImpl implements YlopsDokumenttiBuilder
                 aipeDokumenttiService.addAipeSisalto(docBase);
             }
 
-            // Taiteen perusopetus
-            if (KoulutustyyppiToteutus.TPO.equals(ops.getToteutus())) {
+            if (KoulutustyyppiToteutus.TPO2026.equals(ops.getToteutus())) {
                 tpoDokumenttiService.addTpoSisalto(docBase);
             }
         }

@@ -6,6 +6,7 @@ public enum LaajuusYksikko {
     OSAAMISPISTE,
     KURSSI,
     TUNTI,
+    OPETUSTUNTI,
     VIIKKO,
     VUOSIVIIKKOTUNTI,
     VUOSI

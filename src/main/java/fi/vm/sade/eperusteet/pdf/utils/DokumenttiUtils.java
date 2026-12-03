@@ -327,10 +327,6 @@ public class DokumenttiUtils {
         return emphasis;
     }
 
-    /**
-     * Palauttaa laajuuden muodossa "minimi - laajuus", tai pelkän toisen arvon jos vain toinen on annettu.
-     * Nolla on validi laajuus, null-arvot ohitetaan. Palauttaa null, jos kumpaakaan ei ole annettu.
-     */
     public static String laajuusVali(Number minimiLaajuus, Number laajuus) {
         String vali = Stream.of(minimiLaajuus, laajuus)
                 .filter(Objects::nonNull)
@@ -352,6 +348,8 @@ public class DokumenttiUtils {
                 return "docgen.laajuus.osp";
             case KURSSI:
                 return "docgen.laajuus.kurssi";
+            case OPETUSTUNTI:
+                return "docgen.laajuus.opetustunti";
             case TUNTI:
                 return "docgen.laajuus.tunti";
             case VIIKKO:

@@ -1507,7 +1507,7 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
             tavoitteet.append(tagTeksti(johdanto, "div"));
         }
         if (!CollectionUtils.isEmpty(tavoitealue.getTavoitteet())) {
-            tavoitealue.getTavoitteet().forEach(tavoite -> {
+            tavoitealue.getTavoitteet().stream().filter(Objects::nonNull).forEach(tavoite -> {
                 tavoitteet.append(tagTeksti(getTextString(docBase, tavoite.getNimi()), "div"));
             });
         }
@@ -1515,7 +1515,7 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
 
         if (!CollectionUtils.isEmpty(tavoitealue.getKeskeisetSisaltoalueet())) {
             StringBuffer sisaltoalueet = new StringBuffer();
-            tavoitealue.getKeskeisetSisaltoalueet().forEach(keskeinenSisaltoalue -> {
+            tavoitealue.getKeskeisetSisaltoalueet().stream().filter(Objects::nonNull).forEach(keskeinenSisaltoalue -> {
                 sisaltoalueet.append(tagTeksti(getTextString(docBase, keskeinenSisaltoalue), "div"));
             });
             tavoiteRivi.addSarake(sisaltoalueet.toString());
@@ -1524,6 +1524,9 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
     }
 
     private void addTavoitealueet(DokumenttiBase docBase, List<TavoiteAlueDto> tavoitealueet) {
+        if (CollectionUtils.isEmpty(tavoitealueet)) {
+            return;
+        }
         DokumenttiTaulukko tavoitesisaltoalueTaulukko = null;
 
         for (TavoiteAlueDto tavoitealue : tavoitealueet) {
@@ -1561,7 +1564,7 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
                         sarake.append(tagTeksti(johdanto, "div"));
                     }
                     if (!CollectionUtils.isEmpty(tavoitealue.getTavoitteet())) {
-                        tavoitealue.getTavoitteet().forEach(tavoite -> {
+                        tavoitealue.getTavoitteet().stream().filter(Objects::nonNull).forEach(tavoite -> {
                             sarake.append(tagTeksti(getTextString(docBase, tavoite.getNimi()), "div"));
                         });
                     }
@@ -1570,7 +1573,7 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
 
                 if (!CollectionUtils.isEmpty(tavoitealue.getKeskeisetSisaltoalueet())) {
                     StringBuffer sarake = new StringBuffer();
-                    tavoitealue.getKeskeisetSisaltoalueet().forEach(keskeinenSisaltoalue -> {
+                    tavoitealue.getKeskeisetSisaltoalueet().stream().filter(Objects::nonNull).forEach(keskeinenSisaltoalue -> {
                         sarake.append(tagTeksti(getTextString(docBase, keskeinenSisaltoalue), "div"));
                     });
                     rivi.addSarake(sarake.toString());

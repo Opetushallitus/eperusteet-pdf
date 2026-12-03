@@ -93,7 +93,6 @@ public class TpoDokumenttiServiceImpl implements TpoDokumenttiService {
 
         addPaikallinenTarkennus(docBase, taiteenala.getPaikallinenTarkennus());
 
-        // Tekstikappaleet ja vaiheet perusteen järjestyksessä
         docBase.getGenerator().increaseDepth();
         if (!CollectionUtils.isEmpty(solmu.getLapset())) {
             solmu.getLapset().stream()
@@ -155,13 +154,15 @@ public class TpoDokumenttiServiceImpl implements TpoDokumenttiService {
             }
         }
 
+        docBase.getGenerator().increaseDepth();
         opintokokonaisuudet.forEach(opintokokonaisuus -> addOpintokokonaisuus(docBase, vaihe, opintokokonaisuus));
+        docBase.getGenerator().decreaseDepth();
 
         docBase.getGenerator().increaseNumber();
     }
 
     private void addOpintokokonaisuus(DokumenttiYlops docBase, TaiteenalanVaiheExportDto vaihe, TaiteenOpintokokonaisuusExportDto opintokokonaisuus) {
-        addTeksti(docBase, opintokokonaisuusNimi(docBase, vaihe, opintokokonaisuus), "h5");
+        addHeader(docBase, opintokokonaisuusNimi(docBase, vaihe, opintokokonaisuus));
 
         if (hasTeksti(docBase, opintokokonaisuus.getKuvaus())) {
             addLokalisoituteksti(docBase, opintokokonaisuus.getKuvaus(), "div");
@@ -176,6 +177,8 @@ public class TpoDokumenttiServiceImpl implements TpoDokumenttiService {
             addTeksti(docBase, messages.translate("docgen.keskeiset-sisallot.title", docBase.getKieli()), "h6");
             addLokalisoituteksti(docBase, opintokokonaisuus.getKeskeisetSisallot(), "div");
         }
+
+        docBase.getGenerator().increaseNumber();
     }
 
 

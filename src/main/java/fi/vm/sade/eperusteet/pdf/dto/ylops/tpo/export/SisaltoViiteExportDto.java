@@ -9,9 +9,6 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Ylopsin TPO-opetussuunnitelman taiteenalarakenteen solmu. Lapset ovat perusteen järjestyksessä.
- */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
