@@ -93,7 +93,6 @@ public class TpoDokumenttiServiceImpl implements TpoDokumenttiService {
 
         addPaikallinenTarkennus(docBase, taiteenala.getPaikallinenTarkennus());
 
-        // Tekstikappaleet ja vaiheet perusteen järjestyksessä
         docBase.getGenerator().increaseDepth();
         if (!CollectionUtils.isEmpty(solmu.getLapset())) {
             solmu.getLapset().stream()

@@ -1420,7 +1420,7 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
         }
 
         if (vaihe.getVapaatTekstit() != null) {
-            vaihe.getVapaatTekstit().forEach(vapaaTeksti -> {
+            vaihe.getVapaatTekstit().stream().filter(Objects::nonNull).forEach(vapaaTeksti -> {
                 addTeksti(docBase, getTextString(docBase, vapaaTeksti.getNimi()), "h5");
                 addTeksti(docBase, getTextString(docBase, vapaaTeksti.getTeksti()), "div");
             });
@@ -1511,6 +1511,9 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
 
     private void addTavoitealueetTaulukko(DokumenttiPeruste docBase, List<TavoiteAlueDto> tavoitealueet) {
+        if (CollectionUtils.isEmpty(tavoitealueet)) {
+            return;
+        }
         DokumenttiTaulukko tavoitesisaltoalueTaulukko = null;
 
         for (TavoiteAlueDto tavoitealue : tavoitealueet) {
@@ -1531,8 +1534,8 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
             DokumenttiRivi rivi = new DokumenttiRivi();
 
-            if (tavoitealue.getTavoiteAlueTyyppi().equals(TavoiteAlueTyyppi.OTSIKKO)) {
-                rivi.addSarake(getTextString(docBase, tavoitealue.getOtsikko().getNimi()));
+            if (TavoiteAlueTyyppi.OTSIKKO.equals(tavoitealue.getTavoiteAlueTyyppi())) {
+                rivi.addSarake(tavoitealue.getOtsikko() != null ? getTextString(docBase, tavoitealue.getOtsikko().getNimi()) : "");
                 rivi.setColspan(2);
                 rivi.setTyyppi(DokumenttiRiviTyyppi.SUBHEADER);
                 tavoitesisaltoalueTaulukko.addRivi(rivi);
@@ -1540,7 +1543,7 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
                 continue;
             }
 
-            if (tavoitealue.getTavoiteAlueTyyppi().equals(TavoiteAlueTyyppi.TAVOITESISALTOALUE)) {
+            if (TavoiteAlueTyyppi.TAVOITESISALTOALUE.equals(tavoitealue.getTavoiteAlueTyyppi())) {
 
                 String johdanto = johdantoTeksti(docBase, tavoitealue);
                 if (johdanto != null || !CollectionUtils.isEmpty(tavoitealue.getTavoitteet())) {
@@ -1549,7 +1552,7 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
                         sarake.append(tagTeksti(johdanto, "div"));
                     }
                     if (!CollectionUtils.isEmpty(tavoitealue.getTavoitteet())) {
-                        tavoitealue.getTavoitteet().forEach(tavoite -> {
+                        tavoitealue.getTavoitteet().stream().filter(Objects::nonNull).forEach(tavoite -> {
                             sarake.append(tagTeksti(getTextString(docBase, tavoite.getNimi()), "div"));
                         });
                     }
@@ -1558,7 +1561,7 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
                 if (!CollectionUtils.isEmpty(tavoitealue.getKeskeisetSisaltoalueet())) {
                     StringBuffer sarake = new StringBuffer();
-                    tavoitealue.getKeskeisetSisaltoalueet().forEach(keskeinenSisaltoalue -> {
+                    tavoitealue.getKeskeisetSisaltoalueet().stream().filter(Objects::nonNull).forEach(keskeinenSisaltoalue -> {
                         sarake.append(tagTeksti(getTextString(docBase, keskeinenSisaltoalue), "div"));
                     });
                     rivi.addSarake(sarake.toString());
@@ -1588,7 +1591,7 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
             tavoitteet.append(tagTeksti(johdanto, "div"));
         }
         if (!CollectionUtils.isEmpty(tavoitealue.getTavoitteet())) {
-            tavoitealue.getTavoitteet().forEach(tavoite -> {
+            tavoitealue.getTavoitteet().stream().filter(Objects::nonNull).forEach(tavoite -> {
                 tavoitteet.append(tagTeksti(getTextString(docBase, tavoite.getNimi()), "div"));
             });
         }
@@ -1596,7 +1599,7 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
         if (!CollectionUtils.isEmpty(tavoitealue.getKeskeisetSisaltoalueet())) {
             StringBuffer sisaltoalueet = new StringBuffer();
-            tavoitealue.getKeskeisetSisaltoalueet().forEach(keskeinenSisaltoalue -> {
+            tavoitealue.getKeskeisetSisaltoalueet().stream().filter(Objects::nonNull).forEach(keskeinenSisaltoalue -> {
                 sisaltoalueet.append(tagTeksti(getTextString(docBase, keskeinenSisaltoalue), "div"));
             });
             tavoiteRivi.addSarake(sisaltoalueet.toString());
