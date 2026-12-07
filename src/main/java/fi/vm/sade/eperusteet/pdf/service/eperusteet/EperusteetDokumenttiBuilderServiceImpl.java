@@ -1014,6 +1014,11 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
                         // Oppimäärän nimi
                         addHeader(docBase, getTextString(docBase, getOptionalValue(oppimaara.getNimi())), false, true);
 
+                        if (oppimaara.getTehtava() != null) {
+                            addTeksti(docBase, getTextString(docBase, oppimaara.getTehtava().getOtsikko()), "h6");
+                            addTeksti(docBase, getTextString(docBase, oppimaara.getTehtava().getTeksti()), "div");
+                        }
+
                         // Tekstikappale
                         oppimaara.getVapaatTekstit().forEach(vt -> {
                             addTeksti(docBase, getTextString(docBase, vt.getNimi()), "h6");
