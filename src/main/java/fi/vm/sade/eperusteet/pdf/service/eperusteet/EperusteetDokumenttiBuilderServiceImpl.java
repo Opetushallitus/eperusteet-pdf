@@ -127,6 +127,7 @@ import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTeksti;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.createSpacer;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getList;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getTextString;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.hasVisibleContent;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.newBoldElement;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.sisaltaaDokumentinKielenSisallon;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.tagTeksti;
@@ -1537,19 +1538,21 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.opetuksen-tavoitteet.title", docBase.getKieli()), "h5");
         addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+        addTavoitteetListaan(docBase, koulutuksenOsa.getTavoitteet());
 
-        Element tavoitteetEl = docBase.getDocument().createElement("ul");
-
-        koulutuksenOsa.getTavoitteet().forEach(tavoite -> {
-            Element tavoiteEl = docBase.getDocument().createElement("li");
-            String rivi = getTextString(docBase, tavoite);
-            tavoiteEl.setTextContent(rivi);
-            tavoitteetEl.appendChild(tavoiteEl);
-        });
-        docBase.getBodyElement().appendChild(tavoitteetEl);
+        if (koulutuksenOsa.getTavoiteryhmat() != null) {
+            koulutuksenOsa.getTavoiteryhmat().forEach(ryhma -> {
+                String otsikko = getTextString(docBase, ryhma.getOtsikko());
+                if (!ObjectUtils.isEmpty(otsikko)) {
+                    addTeksti(docBase, otsikko, "h6");
+                }
+                addTavoitteetListaan(docBase, ryhma.getTavoitteet());
+            });
+        }
 
         String laajaAlainenOsaaminenKuvaus = getTextString(docBase, koulutuksenOsa.getLaajaAlaisenOsaamisenKuvaus());
-        if (!ObjectUtils.isEmpty(laajaAlainenOsaaminenKuvaus)) {
+        if (!ObjectUtils.isEmpty(laajaAlainenOsaaminenKuvaus)
+                && (!telmaValmentava || hasVisibleContent(laajaAlainenOsaaminenKuvaus))) {
             addTeksti(docBase, messages.translate("docgen.laaja_alainen_osaaminen.title", docBase.getKieli()), "h5");
             addTeksti(docBase, laajaAlainenOsaaminenKuvaus, "div");
         }
@@ -1570,6 +1573,18 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
         addPerusteenOsat(docBase, lapsi);
         docBase.getGenerator().decreaseDepth();
         docBase.getGenerator().increaseNumber();
+    }
+
+    private void addTavoitteetListaan(DokumenttiPeruste docBase, List<LokalisoituTekstiDto> tavoitteet) {
+        Element tavoitteetEl = docBase.getDocument().createElement("ul");
+        if (tavoitteet != null) {
+            tavoitteet.forEach(tavoite -> {
+                Element tavoiteEl = docBase.getDocument().createElement("li");
+                tavoiteEl.setTextContent(getTextString(docBase, tavoite));
+                tavoitteetEl.appendChild(tavoiteEl);
+            });
+        }
+        docBase.getBodyElement().appendChild(tavoitteetEl);
     }
 
     private void addKotoSisalto(DokumenttiPeruste docBase, KotoSisalto kotoSisalto, PerusteenOsaDto po,

@@ -1408,10 +1408,14 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
         addTeksti(docBase, getTextString(docBase, perusteenOsaDto != null ? perusteenOsaDto.getKuvaus() : koulutuksenOsaDto.getKuvaus()), "div");
 
         addTeksti(docBase, messages.translate(KoulutusTyyppi.TELMA_VALMENTAVA.equals(docBase.getOpetussuunnitelma().getKoulutustyyppi()) ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
+        if (perusteenOsaDto != null && !CollectionUtils.isEmpty(perusteenOsaDto.getTavoiteryhmat())) {
+            addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+        }
         Element tavoitteetEl = docBase.getDocument().createElement("ul");
         Stream.concat(
                 Stream.of(perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet()),
                 Stream.of(koulutuksenOsaDto.getPaikallinenTarkennus() != null ? koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteet() : Collections.<LokalisoituTekstiDto>emptyList()))
+                .filter(java.util.Objects::nonNull)
                 .flatMap(Collection::stream)
                 .forEach(tavoite -> {
                     Element tavoiteEl = docBase.getDocument().createElement("li");
@@ -1420,6 +1424,21 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
                     tavoitteetEl.appendChild(tavoiteEl);
                 });
         docBase.getBodyElement().appendChild(tavoitteetEl);
+
+        if (perusteenOsaDto != null && perusteenOsaDto.getTavoiteryhmat() != null) {
+            perusteenOsaDto.getTavoiteryhmat().forEach(ryhma -> {
+                addTeksti(docBase, getTextString(docBase, ryhma.getOtsikko()), "h6");
+                Element ryhmanTavoitteet = docBase.getDocument().createElement("ul");
+                if (ryhma.getTavoitteet() != null) {
+                    ryhma.getTavoitteet().forEach(tavoite -> {
+                        Element tavoiteEl = docBase.getDocument().createElement("li");
+                        tavoiteEl.setTextContent(getTextString(docBase, tavoite));
+                        ryhmanTavoitteet.appendChild(tavoiteEl);
+                    });
+                }
+                docBase.getBodyElement().appendChild(ryhmanTavoitteet);
+            });
+        }
 
         if (koulutuksenOsaDto.getPaikallinenTarkennus() != null) {
             addTeksti(docBase, getTextString(docBase, koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteetKuvaus()), "div");

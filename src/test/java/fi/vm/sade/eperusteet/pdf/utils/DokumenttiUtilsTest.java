@@ -1,5 +1,9 @@
 package fi.vm.sade.eperusteet.pdf.utils;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fi.vm.sade.eperusteet.pdf.dto.enums.Kieli;
+import fi.vm.sade.eperusteet.pdf.dto.enums.KoulutusOsanKoulutustyyppi;
+import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tuva.KoulutuksenOsaDto;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -19,6 +23,28 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DokumenttiUtilsTest {
+
+    @Test
+    void koulutuksenOsaAcceptsTelmaKoulutustyyppi() throws Exception {
+        KoulutuksenOsaDto osa = new ObjectMapper().readValue(
+                "{\"osanTyyppi\":\"koulutuksenosa\",\"koulutusOsanKoulutustyyppi\":\"telma\","
+                        + "\"tavoiteryhmat\":[{\"otsikko\":{\"fi\":\"Yhteiskuntataidot\"},"
+                        + "\"tavoitteet\":[{\"fi\":\"Tavoite 1\"}]}]}",
+                KoulutuksenOsaDto.class);
+        assertEquals(KoulutusOsanKoulutustyyppi.TELMA, osa.getKoulutusOsanKoulutustyyppi());
+        assertEquals("Yhteiskuntataidot", osa.getTavoiteryhmat().get(0).getOtsikko().getTekstit().get(Kieli.FI));
+        assertEquals("Tavoite 1", osa.getTavoiteryhmat().get(0).getTavoitteet().get(0).getTekstit().get(Kieli.FI));
+    }
+
+    @Test
+    void hasVisibleContentIgnoresEmptyHtmlButKeepsTextAndImages() {
+        assertFalse(DokumenttiUtils.hasVisibleContent(null));
+        assertFalse(DokumenttiUtils.hasVisibleContent("  "));
+        assertFalse(DokumenttiUtils.hasVisibleContent("<p><br></p>"));
+        assertFalse(DokumenttiUtils.hasVisibleContent("<p>&nbsp;</p>"));
+        assertTrue(DokumenttiUtils.hasVisibleContent("<p>Teksti</p>"));
+        assertTrue(DokumenttiUtils.hasVisibleContent("<p><img src=\"kuva.png\"></p>"));
+    }
 
     @Test
     void isValidHttpUrlAcceptsOnlyCompleteHttpAndHttps() {

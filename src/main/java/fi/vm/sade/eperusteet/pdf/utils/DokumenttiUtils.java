@@ -235,6 +235,14 @@ public class DokumenttiUtils {
         }
     }
 
+    public static boolean hasVisibleContent(String html) {
+        if (html == null || html.isBlank()) {
+            return false;
+        }
+        org.jsoup.nodes.Document document = Jsoup.parseBodyFragment(html);
+        return !document.text().isBlank() || !document.select("img, table").isEmpty();
+    }
+
     public static String getKielistettyTeksti(LokalisoituTekstiDto lokalisoituTekstiDto, Kieli kieli) {
         if (lokalisoituTekstiDto == null || kieli == null || lokalisoituTekstiDto.getTekstit() == null) {
             return null;
