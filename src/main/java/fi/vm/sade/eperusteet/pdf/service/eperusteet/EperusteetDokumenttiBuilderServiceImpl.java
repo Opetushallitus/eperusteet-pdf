@@ -123,6 +123,8 @@ import java.util.stream.Collectors;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addHeader;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addHeaderForceMenu;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addLokalisoituteksti;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoiteryhmat;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoitelista;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTeksti;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.createSpacer;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getList;
@@ -1538,17 +1540,8 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.opetuksen-tavoitteet.title", docBase.getKieli()), "h5");
         addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
-        addTavoitteetListaan(docBase, koulutuksenOsa.getTavoitteet());
-
-        if (koulutuksenOsa.getTavoiteryhmat() != null) {
-            koulutuksenOsa.getTavoiteryhmat().forEach(ryhma -> {
-                String otsikko = getTextString(docBase, ryhma.getOtsikko());
-                if (!ObjectUtils.isEmpty(otsikko)) {
-                    addTeksti(docBase, otsikko, "h6");
-                }
-                addTavoitteetListaan(docBase, ryhma.getTavoitteet());
-            });
-        }
+        addTavoitelista(docBase, koulutuksenOsa.getTavoitteet());
+        addTavoiteryhmat(docBase, koulutuksenOsa.getTavoiteryhmat());
 
         String laajaAlainenOsaaminenKuvaus = getTextString(docBase, koulutuksenOsa.getLaajaAlaisenOsaamisenKuvaus());
         if (!ObjectUtils.isEmpty(laajaAlainenOsaaminenKuvaus)
@@ -1573,18 +1566,6 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
         addPerusteenOsat(docBase, lapsi);
         docBase.getGenerator().decreaseDepth();
         docBase.getGenerator().increaseNumber();
-    }
-
-    private void addTavoitteetListaan(DokumenttiPeruste docBase, List<LokalisoituTekstiDto> tavoitteet) {
-        Element tavoitteetEl = docBase.getDocument().createElement("ul");
-        if (tavoitteet != null) {
-            tavoitteet.forEach(tavoite -> {
-                Element tavoiteEl = docBase.getDocument().createElement("li");
-                tavoiteEl.setTextContent(getTextString(docBase, tavoite));
-                tavoitteetEl.appendChild(tavoiteEl);
-            });
-        }
-        docBase.getBodyElement().appendChild(tavoitteetEl);
     }
 
     private void addKotoSisalto(DokumenttiPeruste docBase, KotoSisalto kotoSisalto, PerusteenOsaDto po,

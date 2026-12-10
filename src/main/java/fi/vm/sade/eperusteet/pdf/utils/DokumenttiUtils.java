@@ -6,11 +6,13 @@ import fi.vm.sade.eperusteet.pdf.dto.dokumentti.DokumenttiBase;
 import fi.vm.sade.eperusteet.pdf.dto.enums.DokumenttiTyyppi;
 import fi.vm.sade.eperusteet.pdf.dto.enums.Kieli;
 import fi.vm.sade.eperusteet.pdf.dto.enums.LaajuusYksikko;
+import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tuva.KoulutuksenOsaTavoiteRyhmaDto;
 import fi.vm.sade.eperusteet.pdf.dto.ylops.teksti.TekstiosaDto;
 import org.apache.commons.text.StringEscapeUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.helper.W3CDom;
 import org.jsoup.parser.Parser;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -21,6 +23,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -441,6 +444,25 @@ public class DokumenttiUtils {
                 .filter(Objects::nonNull)
                 .map(kuvaus -> getTextString(docBase, kuvaus))
                 .collect(Collectors.toList()));
+    }
+
+    public static void addTavoitelista(DokumenttiBase docBase, List<LokalisoituTekstiDto> tavoitteet) {
+        if (!CollectionUtils.isEmpty(tavoitteet)) {
+            docBase.getBodyElement().appendChild(getList(docBase, tavoitteet));
+        }
+    }
+
+    public static void addTavoiteryhmat(DokumenttiBase docBase, List<KoulutuksenOsaTavoiteRyhmaDto> tavoiteryhmat) {
+        if (tavoiteryhmat == null) {
+            return;
+        }
+        tavoiteryhmat.forEach(ryhma -> {
+            String otsikko = getTextString(docBase, ryhma.getOtsikko());
+            if (!StringUtils.isEmpty(otsikko)) {
+                addTeksti(docBase, otsikko, "h6");
+            }
+            addTavoitelista(docBase, ryhma.getTavoitteet());
+        });
     }
 
     public static Element getStringList(DokumenttiBase docBase, Collection<String> tekstit) {

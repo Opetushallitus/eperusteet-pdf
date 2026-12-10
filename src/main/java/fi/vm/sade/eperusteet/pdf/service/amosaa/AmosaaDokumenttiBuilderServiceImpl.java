@@ -103,7 +103,6 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
@@ -113,11 +112,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static fi.vm.sade.eperusteet.pdf.dto.enums.RakenneModuuliRooli.VIRTUAALINEN;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addHeader;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addLokalisoituteksti;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoiteryhmat;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoitelista;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTeksti;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getTextString;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.selectLaajuusYksikkoMessage;
@@ -1411,36 +1411,13 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
         if (perusteenOsaDto != null && !CollectionUtils.isEmpty(perusteenOsaDto.getTavoiteryhmat())) {
             addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
         }
-        Element tavoitteetEl = docBase.getDocument().createElement("ul");
-        Stream.concat(
-                Stream.of(perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet()),
-                Stream.of(koulutuksenOsaDto.getPaikallinenTarkennus() != null ? koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteet() : Collections.<LokalisoituTekstiDto>emptyList()))
-                .filter(java.util.Objects::nonNull)
-                .flatMap(Collection::stream)
-                .forEach(tavoite -> {
-                    Element tavoiteEl = docBase.getDocument().createElement("li");
-                    String rivi = getTextString(docBase, tavoite);
-                    tavoiteEl.setTextContent(rivi);
-                    tavoitteetEl.appendChild(tavoiteEl);
-                });
-        docBase.getBodyElement().appendChild(tavoitteetEl);
-
-        if (perusteenOsaDto != null && perusteenOsaDto.getTavoiteryhmat() != null) {
-            perusteenOsaDto.getTavoiteryhmat().forEach(ryhma -> {
-                addTeksti(docBase, getTextString(docBase, ryhma.getOtsikko()), "h6");
-                Element ryhmanTavoitteet = docBase.getDocument().createElement("ul");
-                if (ryhma.getTavoitteet() != null) {
-                    ryhma.getTavoitteet().forEach(tavoite -> {
-                        Element tavoiteEl = docBase.getDocument().createElement("li");
-                        tavoiteEl.setTextContent(getTextString(docBase, tavoite));
-                        ryhmanTavoitteet.appendChild(tavoiteEl);
-                    });
-                }
-                docBase.getBodyElement().appendChild(ryhmanTavoitteet);
-            });
+        addTavoitelista(docBase, perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet());
+        if (perusteenOsaDto != null) {
+            addTavoiteryhmat(docBase, perusteenOsaDto.getTavoiteryhmat());
         }
 
         if (koulutuksenOsaDto.getPaikallinenTarkennus() != null) {
+            addTavoitelista(docBase, koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteet());
             addTeksti(docBase, getTextString(docBase, koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteetKuvaus()), "div");
         }
 
