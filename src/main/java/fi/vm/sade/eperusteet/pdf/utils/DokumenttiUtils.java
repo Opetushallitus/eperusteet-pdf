@@ -12,7 +12,6 @@ import org.apache.commons.text.StringEscapeUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.helper.W3CDom;
 import org.jsoup.parser.Parser;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -447,9 +446,15 @@ public class DokumenttiUtils {
     }
 
     public static void addTavoitelista(DokumenttiBase docBase, List<LokalisoituTekstiDto> tavoitteet) {
-        if (!CollectionUtils.isEmpty(tavoitteet)) {
-            docBase.getBodyElement().appendChild(getList(docBase, tavoitteet));
+        Element ul = docBase.getDocument().createElement("ul");
+        if (tavoitteet != null) {
+            tavoitteet.forEach(tavoite -> {
+                Element li = docBase.getDocument().createElement("li");
+                li.setTextContent(getTextString(docBase, tavoite));
+                ul.appendChild(li);
+            });
         }
+        docBase.getBodyElement().appendChild(ul);
     }
 
     public static void addTavoiteryhmat(DokumenttiBase docBase, List<KoulutuksenOsaTavoiteRyhmaDto> tavoiteryhmat) {
