@@ -109,6 +109,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -118,6 +119,8 @@ import java.util.stream.Stream;
 import static fi.vm.sade.eperusteet.pdf.dto.enums.RakenneModuuliRooli.VIRTUAALINEN;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addHeader;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addLokalisoituteksti;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoiteryhmat;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoitelista;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTeksti;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getTextString;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.selectLaajuusYksikkoMessage;
@@ -1407,19 +1410,20 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
         KoulutuksenOsaDto koulutuksenOsaDto = sisaltoViiteExportDto.getKoulutuksenosa();
         addTeksti(docBase, getTextString(docBase, perusteenOsaDto != null ? perusteenOsaDto.getKuvaus() : koulutuksenOsaDto.getKuvaus()), "div");
 
-        addTeksti(docBase, messages.translate(KoulutusTyyppi.TELMA_VALMENTAVA.equals(docBase.getOpetussuunnitelma().getKoulutustyyppi()) ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
-        Element tavoitteetEl = docBase.getDocument().createElement("ul");
-        Stream.concat(
+        boolean telmaValmentava = KoulutusTyyppi.TELMA_VALMENTAVA.equals(docBase.getOpetussuunnitelma().getKoulutustyyppi());
+        addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
+        if (telmaValmentava) {
+            addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+        }
+        addTavoitelista(docBase, Stream.concat(
                 Stream.of(perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet()),
                 Stream.of(koulutuksenOsaDto.getPaikallinenTarkennus() != null ? koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteet() : Collections.<LokalisoituTekstiDto>emptyList()))
+                .filter(Objects::nonNull)
                 .flatMap(Collection::stream)
-                .forEach(tavoite -> {
-                    Element tavoiteEl = docBase.getDocument().createElement("li");
-                    String rivi = getTextString(docBase, tavoite);
-                    tavoiteEl.setTextContent(rivi);
-                    tavoitteetEl.appendChild(tavoiteEl);
-                });
-        docBase.getBodyElement().appendChild(tavoitteetEl);
+                .collect(Collectors.toList()));
+        if (perusteenOsaDto != null) {
+            addTavoiteryhmat(docBase, perusteenOsaDto.getTavoiteryhmat());
+        }
 
         if (koulutuksenOsaDto.getPaikallinenTarkennus() != null) {
             addTeksti(docBase, getTextString(docBase, koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteetKuvaus()), "div");

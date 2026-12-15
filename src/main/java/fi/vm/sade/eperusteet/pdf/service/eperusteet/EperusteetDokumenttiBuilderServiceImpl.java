@@ -123,10 +123,13 @@ import java.util.stream.Collectors;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addHeader;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addHeaderForceMenu;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addLokalisoituteksti;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoiteryhmat;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTavoitelista;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.addTeksti;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.createSpacer;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getList;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.getTextString;
+import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.hasVisibleContent;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.newBoldElement;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.sisaltaaDokumentinKielenSisallon;
 import static fi.vm.sade.eperusteet.pdf.utils.DokumenttiUtils.tagTeksti;
@@ -1537,19 +1540,12 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
 
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.opetuksen-tavoitteet.title", docBase.getKieli()), "h5");
         addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
-
-        Element tavoitteetEl = docBase.getDocument().createElement("ul");
-
-        koulutuksenOsa.getTavoitteet().forEach(tavoite -> {
-            Element tavoiteEl = docBase.getDocument().createElement("li");
-            String rivi = getTextString(docBase, tavoite);
-            tavoiteEl.setTextContent(rivi);
-            tavoitteetEl.appendChild(tavoiteEl);
-        });
-        docBase.getBodyElement().appendChild(tavoitteetEl);
+        addTavoitelista(docBase, koulutuksenOsa.getTavoitteet());
+        addTavoiteryhmat(docBase, koulutuksenOsa.getTavoiteryhmat());
 
         String laajaAlainenOsaaminenKuvaus = getTextString(docBase, koulutuksenOsa.getLaajaAlaisenOsaamisenKuvaus());
-        if (!ObjectUtils.isEmpty(laajaAlainenOsaaminenKuvaus)) {
+        if (!ObjectUtils.isEmpty(laajaAlainenOsaaminenKuvaus)
+                && (!telmaValmentava || hasVisibleContent(laajaAlainenOsaaminenKuvaus))) {
             addTeksti(docBase, messages.translate("docgen.laaja_alainen_osaaminen.title", docBase.getKieli()), "h5");
             addTeksti(docBase, laajaAlainenOsaaminenKuvaus, "div");
         }
