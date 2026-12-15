@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class DokumenttiUtils {
 
@@ -326,7 +327,18 @@ public class DokumenttiUtils {
         return emphasis;
     }
 
+    public static String laajuusVali(Number minimiLaajuus, Number laajuus) {
+        String vali = Stream.of(minimiLaajuus, laajuus)
+                .filter(Objects::nonNull)
+                .map(String::valueOf)
+                .collect(Collectors.joining(" - "));
+        return vali.isEmpty() ? null : vali;
+    }
+
     public static String selectLaajuusYksikkoMessage(LaajuusYksikko laajuusYksikko) {
+        if (laajuusYksikko == null) {
+            return "docgen.laajuus.op";
+        }
         switch (laajuusYksikko) {
             case OPINTOVIIKKO:
                 return "docgen.laajuus.ov";
@@ -336,6 +348,8 @@ public class DokumenttiUtils {
                 return "docgen.laajuus.osp";
             case KURSSI:
                 return "docgen.laajuus.kurssi";
+            case OPETUSTUNTI:
+                return "docgen.laajuus.opetustunti";
             case TUNTI:
                 return "docgen.laajuus.tunti";
             case VIIKKO:

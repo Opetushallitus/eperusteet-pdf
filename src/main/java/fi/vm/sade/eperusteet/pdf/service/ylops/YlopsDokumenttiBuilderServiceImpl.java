@@ -58,6 +58,9 @@ public class YlopsDokumenttiBuilderServiceImpl implements YlopsDokumenttiBuilder
     private AipeDokumenttiService aipeDokumenttiService;
 
     @Autowired
+    private TpoDokumenttiService tpoDokumenttiService;
+
+    @Autowired
     private YleisetOsuudetService yleisetOsuudetService;
 
     @Autowired
@@ -127,6 +130,10 @@ public class YlopsDokumenttiBuilderServiceImpl implements YlopsDokumenttiBuilder
             // Aikuisten perusopetus
             if (KoulutusTyyppi.AIKUISTENPERUSOPETUS.equals(ops.getKoulutustyyppi())) {
                 aipeDokumenttiService.addAipeSisalto(docBase);
+            }
+
+            if (KoulutustyyppiToteutus.TPO2026.equals(ops.getToteutus())) {
+                tpoDokumenttiService.addTpoSisalto(docBase);
             }
         }
 
