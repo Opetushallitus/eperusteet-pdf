@@ -1690,7 +1690,9 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
         }
 
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.opetuksen-tavoitteet.title", docBase.getKieli()), "h5");
-        addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+        if (!telmaValmentava) {
+            addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+        }
         addTavoitelista(docBase, koulutuksenOsa.getTavoitteet());
         addTavoiteryhmat(docBase, koulutuksenOsa.getTavoiteryhmat());
 

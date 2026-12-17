@@ -1414,9 +1414,6 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
 
         boolean telmaValmentava = KoulutusTyyppi.TELMA_VALMENTAVA.equals(docBase.getOpetussuunnitelma().getKoulutustyyppi());
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
-        if (telmaValmentava) {
-            addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
-        }
         addTavoitelista(docBase, Stream.concat(
                 Stream.of(perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet()),
                 Stream.of(koulutuksenOsaDto.getPaikallinenTarkennus() != null ? koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteet() : Collections.<LokalisoituTekstiDto>emptyList()))
