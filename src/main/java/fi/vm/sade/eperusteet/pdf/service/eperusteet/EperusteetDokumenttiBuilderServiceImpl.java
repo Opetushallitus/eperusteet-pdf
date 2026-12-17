@@ -1690,11 +1690,13 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
         }
 
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.opetuksen-tavoitteet.title", docBase.getKieli()), "h5");
-        if (!telmaValmentava) {
+        if (!CollectionUtils.isEmpty(koulutuksenOsa.getTavoitteet())) {
             addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+            addTavoitelista(docBase, koulutuksenOsa.getTavoitteet());
         }
-        addTavoitelista(docBase, koulutuksenOsa.getTavoitteet());
-        addTavoiteryhmat(docBase, koulutuksenOsa.getTavoiteryhmat());
+        if (!CollectionUtils.isEmpty(koulutuksenOsa.getTavoiteryhmat())) {
+            addTavoiteryhmat(docBase, koulutuksenOsa.getTavoiteryhmat());
+        }
 
         String laajaAlainenOsaaminenKuvaus = getTextString(docBase, koulutuksenOsa.getLaajaAlaisenOsaamisenKuvaus());
         if (!ObjectUtils.isEmpty(laajaAlainenOsaaminenKuvaus)
