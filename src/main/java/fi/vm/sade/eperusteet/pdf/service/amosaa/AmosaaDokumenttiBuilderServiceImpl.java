@@ -65,6 +65,7 @@ import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tutkinnonosa.OsaamisenTavoiteDto
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tutkinnonosa.TutkinnonOsaKaikkiDto;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tutkinnonosa.ValmaTelmaSisaltoDto;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tutkinnonrakenne.TutkinnonOsaViiteSuppeaDto;
+import fi.vm.sade.eperusteet.pdf.dto.eperusteet.tuva.KoulutuksenOsaTavoiteRyhmaDto;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.vst.KotoKielitaitotasoDto;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.vst.TavoitesisaltoalueDto;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.vst.TavoiteAlueDto;
@@ -1414,17 +1415,19 @@ public class AmosaaDokumenttiBuilderServiceImpl implements AmosaaDokumenttiBuild
 
         boolean telmaValmentava = KoulutusTyyppi.TELMA_VALMENTAVA.equals(docBase.getOpetussuunnitelma().getKoulutustyyppi());
         addTeksti(docBase, messages.translate(telmaValmentava ? "docgen.osaamistavoitteet" : "docgen.tavoitteet.title", docBase.getKieli()), "h5");
-        if (telmaValmentava) {
-            addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
-        }
-        addTavoitelista(docBase, Stream.concat(
+        List<LokalisoituTekstiDto> tavoitteet = Stream.concat(
                 Stream.of(perusteenOsaDto != null ? perusteenOsaDto.getTavoitteet() : koulutuksenOsaDto.getTavoitteet()),
                 Stream.of(koulutuksenOsaDto.getPaikallinenTarkennus() != null ? koulutuksenOsaDto.getPaikallinenTarkennus().getTavoitteet() : Collections.<LokalisoituTekstiDto>emptyList()))
                 .filter(Objects::nonNull)
                 .flatMap(Collection::stream)
-                .collect(Collectors.toList()));
-        if (perusteenOsaDto != null) {
-            addTavoiteryhmat(docBase, perusteenOsaDto.getTavoiteryhmat());
+                .toList();
+        List<KoulutuksenOsaTavoiteRyhmaDto> tavoiteryhmat = perusteenOsaDto != null ? perusteenOsaDto.getTavoiteryhmat() : null;
+        if (!tavoitteet.isEmpty()) {
+            addTeksti(docBase, messages.translate("docgen.info.opiskelija", docBase.getKieli()), "h6");
+            addTavoitelista(docBase, tavoitteet);
+        }
+        if (!CollectionUtils.isEmpty(tavoiteryhmat)) {
+            addTavoiteryhmat(docBase, tavoiteryhmat);
         }
 
         if (koulutuksenOsaDto.getPaikallinenTarkennus() != null) {
