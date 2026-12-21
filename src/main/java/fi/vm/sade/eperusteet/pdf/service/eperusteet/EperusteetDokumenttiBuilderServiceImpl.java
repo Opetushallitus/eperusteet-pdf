@@ -1679,9 +1679,11 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
             addHeader(docBase, nimi + nimiSuffix);
         }
 
-        addTeksti(docBase, messages.translate("docgen.koulutustyyppi.title", docBase.getKieli()), "h5");
-        if (koulutuksenOsa.getKoulutusOsanKoulutustyyppi() != null) {
-            addTeksti(docBase, messages.translate("docgen.koulutuksenOsa.koulutustyyppi." + koulutuksenOsa.getKoulutusOsanKoulutustyyppi(), docBase.getKieli()), "div");
+        if (!telmaValmentava) {
+            addTeksti(docBase, messages.translate("docgen.koulutustyyppi.title", docBase.getKieli()), "h5");
+            if (koulutuksenOsa.getKoulutusOsanKoulutustyyppi() != null) {
+                addTeksti(docBase, messages.translate("docgen.koulutuksenOsa.koulutustyyppi." + koulutuksenOsa.getKoulutusOsanKoulutustyyppi(), docBase.getKieli()), "div");
+            }
         }
 
         String kuvaus = getTextString(docBase, koulutuksenOsa.getKuvaus());

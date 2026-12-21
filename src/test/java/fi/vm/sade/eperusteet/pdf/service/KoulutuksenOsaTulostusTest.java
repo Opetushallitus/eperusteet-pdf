@@ -7,6 +7,7 @@ import fi.vm.sade.eperusteet.pdf.dto.dokumentti.DokumenttiAmosaa;
 import fi.vm.sade.eperusteet.pdf.dto.dokumentti.DokumenttiBase;
 import fi.vm.sade.eperusteet.pdf.dto.dokumentti.DokumenttiPeruste;
 import fi.vm.sade.eperusteet.pdf.dto.enums.Kieli;
+import fi.vm.sade.eperusteet.pdf.dto.enums.KoulutusOsanKoulutustyyppi;
 import fi.vm.sade.eperusteet.pdf.dto.enums.KoulutusTyyppi;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.peruste.PerusteKaikkiDto;
 import fi.vm.sade.eperusteet.pdf.dto.eperusteet.peruste.PerusteenOsaViiteDto;
@@ -33,6 +34,9 @@ class KoulutuksenOsaTulostusTest {
     private static final String RYHMAT = "Ensimmäinen ryhmäTavoite A1Tavoite A2Toinen ryhmäTavoite B1";
     private static final String TUVA_TAVOITE = "TUVA-tavoite";
     private static final LocalizedMessagesService MESSAGES = (key, kieli) -> switch (key) {
+        case "docgen.koulutustyyppi.title" -> "Koulutustyyppi";
+        case "docgen.koulutuksenOsa.koulutustyyppi.telma" -> "Telma";
+        case "docgen.koulutuksenOsa.koulutustyyppi.perusopetus" -> "Perusopetus";
         case "docgen.osaamistavoitteet" -> "Osaamistavoitteet";
         case "docgen.info.opiskelija" -> "Opiskelija";
         default -> key;
@@ -40,9 +44,13 @@ class KoulutuksenOsaTulostusTest {
 
     @Test
     void telmaPerusteTulostaaTavoiteryhmatIlmanOpiskelijaOtsikkoa() throws Exception {
-        String teksti = tulostaPerusteenOsa(KoulutusTyyppi.TELMA_VALMENTAVA, koulutuksenOsa(KoulutusTyyppi.TELMA_VALMENTAVA));
+        var osa = koulutuksenOsa(KoulutusTyyppi.TELMA_VALMENTAVA);
+        osa.setKoulutusOsanKoulutustyyppi(KoulutusOsanKoulutustyyppi.TELMA);
+        String teksti = tulostaPerusteenOsa(KoulutusTyyppi.TELMA_VALMENTAVA, osa);
         assertTrue(teksti.contains("Osaamistavoitteet" + RYHMAT), teksti);
         assertFalse(teksti.contains("Opiskelija"), teksti);
+        assertFalse(teksti.contains("Koulutustyyppi"), teksti);
+        assertFalse(teksti.contains("Telma"), teksti);
     }
 
     @Test
@@ -55,7 +63,9 @@ class KoulutuksenOsaTulostusTest {
     @Test
     void tuvaSailyttaaRyhmittelemattomatTavoitteet() throws Exception {
         var osa = koulutuksenOsa(KoulutusTyyppi.TUTKINTOONVALMENTAVA);
+        osa.setKoulutusOsanKoulutustyyppi(KoulutusOsanKoulutustyyppi.PERUSOPETUS);
         String peruste = tulostaPerusteenOsa(KoulutusTyyppi.TUTKINTOONVALMENTAVA, osa);
+        assertTrue(peruste.contains("KoulutustyyppiPerusopetus"), peruste);
         assertTrue(peruste.contains("Opiskelija" + TUVA_TAVOITE), peruste);
         String amosaa = tulostaAmosaanOsa(KoulutusTyyppi.TUTKINTOONVALMENTAVA, osa, true);
         assertTrue(amosaa.contains("Opiskelija" + TUVA_TAVOITE + "Paikallinen tavoite"), amosaa);
