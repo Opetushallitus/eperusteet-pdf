@@ -7,6 +7,7 @@ import fi.vm.sade.eperusteet.pdf.dto.dokumentti.DokumenttiRivi;
 import fi.vm.sade.eperusteet.pdf.dto.dokumentti.DokumenttiTaulukko;
 import fi.vm.sade.eperusteet.pdf.dto.enums.DokumenttiRiviTyyppi;
 import fi.vm.sade.eperusteet.pdf.dto.enums.Kieli;
+import fi.vm.sade.eperusteet.pdf.dto.enums.KoulutusOsanKoulutustyyppi;
 import fi.vm.sade.eperusteet.pdf.dto.enums.KoulutusTyyppi;
 import fi.vm.sade.eperusteet.pdf.dto.enums.KoulutustyyppiToteutus;
 import fi.vm.sade.eperusteet.pdf.dto.enums.LaajuusYksikko;
@@ -1679,11 +1680,10 @@ public class EperusteetDokumenttiBuilderServiceImpl implements EperusteetDokumen
             addHeader(docBase, nimi + nimiSuffix);
         }
 
-        if (!telmaValmentava) {
+        KoulutusOsanKoulutustyyppi osanKoulutustyyppi = koulutuksenOsa.getKoulutusOsanKoulutustyyppi();
+        if (osanKoulutustyyppi != null && osanKoulutustyyppi != KoulutusOsanKoulutustyyppi.TELMA) {
             addTeksti(docBase, messages.translate("docgen.koulutustyyppi.title", docBase.getKieli()), "h5");
-            if (koulutuksenOsa.getKoulutusOsanKoulutustyyppi() != null) {
-                addTeksti(docBase, messages.translate("docgen.koulutuksenOsa.koulutustyyppi." + koulutuksenOsa.getKoulutusOsanKoulutustyyppi(), docBase.getKieli()), "div");
-            }
+            addTeksti(docBase, messages.translate("docgen.koulutuksenOsa.koulutustyyppi." + osanKoulutustyyppi, docBase.getKieli()), "div");
         }
 
         String kuvaus = getTextString(docBase, koulutuksenOsa.getKuvaus());
